@@ -229,8 +229,9 @@ function sgr_box5_vert_neon, export=1
 
         add             w4,  w4,  #2
         clz             w15, w6        // bitdepth_max
+        mov             w7,  #(255*16-8)
         dup             v28.4s,   w5   // strength
-        movi            v26.4s,   #255
+        dup             v26.8h,   w7
 
         ldp             x5,  x6,  [x0]
         ldp             x7,  x8,  [x0, #16]
@@ -243,8 +244,8 @@ function sgr_box5_vert_neon, export=1
 
         sub             w15, w15, #24  // -bitdepth_min_8
         movi            v30.4s,  #164  // one_by_x
-        movi            v24.4s,  #1
-        movi            v25.4s,  #0
+        movi            v24.8h,  #1
+        movi            v25.8h,  #0
         dup             v6.8h,   w15   // -bitdepth_min_8
         saddl           v7.4s,   v6.4h,   v6.4h  // -2*bitdepth_min_8
 
@@ -290,21 +291,20 @@ function sgr_box5_vert_neon, export=1
         mul             v0.4s,   v0.4s,   v28.4s // p * s
         mul             v1.4s,   v1.4s,   v28.4s // p * s
         ld1             {v8.4s,  v9.4s},  [x5], #32
-        urshr           v0.4s,   v0.4s,   #20
-        urshr           v1.4s,   v1.4s,   #20
+        uzp2            v0.8h,   v0.8h,   v1.8h
         ld1             {v10.4s, v11.4s}, [x6], #32
-        cmgt            v3.4s,   v26.4s,  v0.4s  // z < 255
-        cmgt            v4.4s,   v26.4s,  v1.4s
+        cmgt            v4.8h,   v26.8h,  v0.8h  // z * 16 - 8 < 255 * 16 - 8
+        urshr           v0.8h,   v0.8h,   #4
 
         ld1             {v12.4s, v13.4s}, [x7], #32
 
-        add             v0.4s,   v0.4s,   v24.4s // z + 1
-        add             v1.4s,   v1.4s,   v24.4s
-        uzp1            v4.8h,   v3.8h,   v4.8h
+        add             v0.8h,   v0.8h,   v24.8h // z + 1
+        ushr            v4.8h,   v4.8h,   #8     // z < 255 ? 255 : 0
         ld1             {v16.4s, v17.4s}, [x8], #32
+        uxtl2           v1.4s,   v0.8h
+        uxtl            v0.4s,   v0.4h
         scvtf           v0.4s,   v0.4s           // float(z + 1)
         scvtf           v1.4s,   v1.4s
-        ushr            v4.8h,   v4.8h,   #8     // z < 255 ? 255 : 0
         frecpe          v0.4s,   v0.4s           // 1.0/float(z + 1)
         frecpe          v1.4s,   v1.4s
         ld1             {v20.8h},         [x9], #16
