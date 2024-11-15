@@ -238,13 +238,13 @@ function sgr_box5_vert_neon, export=1
         ldp             x11, x12, [x1, #16]
         ldr             x1,       [x1, #32]
 
-        movi            v31.4s,   #25   // n
+        movi            v31.4s,   #25  // n
 
         sub             w15, w15, #24  // -bitdepth_min_8
         movrel          x13, x_by_x_tables
-        movi            v30.4s,  #164
+        movi            v30.4s,  #164  // one_by_x
         ld1             {v24.16b, v25.16b, v26.16b, v27.16b}, [x13] // RangeMins, DiffMasks
-        dup             v6.8h,   w15  // -bitdepth_min_8
+        dup             v6.8h,   w15   // -bitdepth_min_8
         movi            v19.8b,  #0x7
         ldr             q18, [x13, #64] // RefLo
         saddl           v7.4s,   v6.4h,   v6.4h  // -2*bitdepth_min_8
