@@ -291,8 +291,7 @@ function sgr_box5_vert_neon, export=1
         mul             v0.4s,   v0.4s,   v28.4s // p * s
         mul             v1.4s,   v1.4s,   v28.4s // p * s
         ld1             {v8.4s,  v9.4s},  [x5], #32
-        uqshrn          v0.4h,   v0.4s,   #16
-        uqshrn2         v0.8h,   v1.4s,   #16
+        uzp2            v0.8h,   v0.8h,   v1.8h
         ld1             {v10.4s, v11.4s}, [x6], #32
         uqrshrn         v0.8b,   v0.8h,   #4     // imin(z, 255)
 
