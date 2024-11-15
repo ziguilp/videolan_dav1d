@@ -218,6 +218,7 @@ function sgr_box3_vert_neon, export=1
         ret
 endfunc
 
+.arch_extension fp16
 // void dav1d_sgr_box5_vert_neon(int32_t **sumsq, int16_t **sum,
 //                               int32_t *AA, int16_t *BB,
 //                               const int w, const int s,
@@ -299,21 +300,15 @@ function sgr_box5_vert_neon, export=1
         ld1             {v12.4s, v13.4s}, [x7], #32
 
         add             v0.8h,   v0.8h,   v24.8h // z + 1
-        ushr            v4.8h,   v4.8h,   #8     // z < 255 ? 255 : 0
+        ushr            v1.8h,   v4.8h,   #8     // z < 255 ? 255 : 0
         ld1             {v16.4s, v17.4s}, [x8], #32
-        uxtl2           v1.4s,   v0.8h
-        uxtl            v0.4s,   v0.4h
-        scvtf           v0.4s,   v0.4s           // float(z + 1)
-        scvtf           v1.4s,   v1.4s
-        frecpe          v0.4s,   v0.4s           // 1.0/float(z + 1)
-        frecpe          v1.4s,   v1.4s
+        scvtf           v0.8h,   v0.8h           // float(z + 1)
+        frecpe          v0.8h,   v0.8h           // 1.0/float(z + 1)
         ld1             {v20.8h},         [x9], #16
-        fcvtzs          v0.4s,   v0.4s,   #9     // int(512/float(z + 1))
-        fcvtzs          v1.4s,   v1.4s,   #9
-        uzp1            v0.8h,   v0.8h,   v1.8h
+        fcvtzs          v0.8h,   v0.8h,   #9     // int(512/float(z + 1))
         srhadd          v0.8h,   v0.8h,   v25.8h // round(): srshr v0.8h, v0.8h, #1
         ld1             {v21.8h},         [x10], #16
-        umin            v5.8h,   v0.8h,   v4.8h  // min(round(), 255) + clipping
+        umin            v5.8h,   v0.8h,   v1.8h  // min(round(), 255) + clipping
         ld1             {v22.8h},         [x11], #16
         ld1             {v23.8h},         [x12], #16
 
