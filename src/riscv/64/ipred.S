@@ -73,6 +73,24 @@ function ipred_v_8bpc_rvv, export=1, ext="v,zba"
     ret
 endfunc
 
+// a0 = dst
+// a1 = stride
+// a2 = topleft
+// a3 = width
+// a4 = height
+// t0 = vl
+function ipred_h_8bpc_rvv, export=1, ext="v"
+    vsetvli t0, a3, e8, m4, ta, ma // FIXME: change t0 to zero if it's not needed
+0:
+    addi a2, a2, -1
+    addi a4, a4, -1
+    lb t1, (a2)
+    vmv.v.x v8, t1
+    vse8.v v8, (a0)
+    add a0, a0, a1
+    bnez a4, 0b
+    ret
+endfunc
 
 function dc_gen_8bpc_rvv, export=1, ext="v,zbb"
     .variant_cc dav1d_dc_gen_8bpc_rvv
