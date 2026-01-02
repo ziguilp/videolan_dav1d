@@ -1,0 +1,90 @@
+version = "0.1"
+
+[opts]
+default_diagnostics = false
+
+# x86 assembly - uses NASM syntax
+[[project]]
+path = "src/x86"
+assembler = "nasm"
+instruction_set = "x86/x86-64"
+
+[project.opts]
+compile_flags_txt = [
+    "nasm",
+    "-I.",
+    "-Isrc",
+]
+
+# ARM 32-bit assembly - uses GAS syntax
+[[project]]
+path = "src/arm/32"
+assembler = "gas"
+instruction_set = "arm"
+
+[project.opts]
+compile_flags_txt = [
+    "as",
+    "-I.",
+]
+
+# ARM 64-bit (AArch64) assembly - uses GAS syntax
+[[project]]
+path = "src/arm/64"
+assembler = "gas"
+instruction_set = "arm64"
+
+[project.opts]
+compile_flags_txt = [
+    "as",
+    "-I.",
+]
+
+# ARM common assembly files - uses GAS syntax
+[[project]]
+path = "src/arm"
+assembler = "gas"
+instruction_set = "arm"
+
+[project.opts]
+compile_flags_txt = [
+    "as",
+    "-I.",
+]
+
+# LoongArch assembly - uses GAS syntax
+[[project]]
+path = "src/loongarch"
+assembler = "gas"
+# TODO contribute the loongarch instruction set
+instruction_set = "riscv"
+
+[project.opts]
+compile_flags_txt = [
+    "as",
+   "-I.",
+]
+
+# RISC-V 64-bit assembly - uses GAS syntax
+[[project]]
+path = "src/riscv/64"
+assembler = "gas"
+instruction_set = "riscv"
+
+[project.opts]
+compile_flags_txt = [
+    "as",
+    "-I.",
+]
+
+# RISC-V common assembly files - uses GAS syntax
+[[project]]
+path = "src/riscv"
+assembler = "gas"
+instruction_set = "riscv"
+
+[project.opts]
+compile_flags_txt = [
+    "as",
+    "-I.",
+]
