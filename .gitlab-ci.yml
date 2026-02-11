@@ -4,7 +4,7 @@ stages:
     - test
 
 .debian-amd64-common:
-    image: registry.videolan.org/dav1d-debian-unstable:20260103195850
+    image: registry.videolan.org/dav1d-debian-unstable:20260205114044
     stage: build
     tags:
         - docker
@@ -162,7 +162,11 @@ build-debian-examples:
         - meson setup build --buildtype release
                             --werror
                             -Denable_examples=true
+                            -Dsdl_version=${SDL_VERSION}
         - ninja -C build
+    parallel:
+      matrix:
+        - SDL_VERSION: [2, 3]
 
 build-debian-no-tools:
     extends: .debian-amd64-common
