@@ -93,6 +93,29 @@ function dc_gen_16bpc_rvv, export=1, ext="v,zba,zbb"
     jr t0
 endfunc
 
+function ipred_h_16bpc_rvv, export=1, ext="v"
+    addi a2, a2, -2
+1:
+    lhu t0, 0(a2)
+    mv t1, a3
+    mv t2, a0
+2:
+    vsetvli t3, t1, e16, m1, ta, ma
+    vmv.v.x v8, t0
+    vse16.v v8, (t2)
+    sub t1, t1, t3
+    slli t4, t3, 1
+
+    add t2, t2, t4
+    bnez t1, 2b
+
+    add a0, a0, a1
+    addi a2, a2, -2
+    addi a4, a4, -1
+    bnez a4, 1b
+    ret
+endfunc
+
 function dc_gen_top_16bpc_rvv, export=1, ext="v,zba,zbb"
     .variant_cc dav1d_dc_gen_top_16bpc_rvv
     mv t1, a1
