@@ -3324,6 +3324,13 @@ static int get_upscale_x0(const int in_w, const int out_w, const int step) {
     return x0 & 0x3fff;
 }
 
+// comparator function for sorting tile based on start time
+static int cmp_tile_groups(const void *a, const void* b) {
+    const struct Dav1dTileGroup* ta = (const struct Dav1dTileGroup*) a;
+    const struct Dav1dTileGroup* tb = (const struct Dav1dTileGroup*) b;
+    return (ta->start > tb->start) - (ta->start < tb->start);
+}
+
 int dav1d_submit_frame(Dav1dContext *const c) {
     Dav1dFrameContext *f;
     int res = -1;
@@ -3500,7 +3507,6 @@ int dav1d_submit_frame(Dav1dContext *const c) {
         if (res < 0) goto error;
     }
 
-    // FIXME qsort so tiles are in order (for frame threading)
     if (f->n_tile_data_alloc < c->n_tile_data) {
         dav1d_free(f->tile);
         assert(c->n_tile_data < INT_MAX / (int)sizeof(*f->tile));
@@ -3513,6 +3519,7 @@ int dav1d_submit_frame(Dav1dContext *const c) {
         f->n_tile_data_alloc = c->n_tile_data;
     }
     memcpy(f->tile, c->tile, c->n_tile_data * sizeof(*f->tile));
+    qsort(f->tile, c->n_tile_data, sizeof(*f->tile), cmp_tile_groups);
     memset(c->tile, 0, c->n_tile_data * sizeof(*c->tile));
     f->n_tile_data = c->n_tile_data;
     c->n_tile_data = 0;
