@@ -130,6 +130,15 @@ static ALWAYS_INLINE unsigned dav1d_get_cpu_flags(void) {
     flags |= dav1d_get_default_cpu_flags();
 #endif
 
+#if ARCH_AARCH64
+    /* Our SVE2 flag implies full, non-streaming SVE. CPUs supporting SME
+     * can have partial support for streaming-only SVE2; in this case, the
+     * SVE2 flag is set, but not SVE. This isn't enough for our use; clear
+     * the SVE2 flag in ths case. */
+    if (!(flags & DAV1D_ARM_CPU_FLAG_SVE))
+        flags &= ~DAV1D_ARM_CPU_FLAG_SVE2;
+#endif
+
     return flags;
 }
 
