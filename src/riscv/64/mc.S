@@ -741,16 +741,24 @@ endfunc
 function w_mask_\type\()_\vlen\()8bpc_rvv, export=1, ext="v,zba,zbb"
   csrw vxrm, zero
   li t1, 38*256+8
-.ifc \vlen, vl256_
-  addi t0, zero, 64
-  bgt a4, t0, 2f
-  li t2, 0xCAC9C8CFCE0000
-  li t3, 0xC1C0C7C6C50000
+.ifc \vlen, vl512_
+  # vtype: extract byte with (const >> ctz(width)*8) & 0xFF
+  # t2 (e16): m4,m2,m1,mf2,mf4,mf4 for w=128,64,32,16,8,4
+  # t3 (e8):  m2,m1,mf2,mf4,mf8,mf8 for w=128,64,32,16,8,4
+  li t2, 0xCAC9C8CFCECE0000
+  li t3, 0xC1C0C7C6C5C50000
 .else
-  addi t0, zero, 32
-  bgt a4, t0, 2f
-  li t2, 0xCAC9C8CF0000
-  li t3, 0xC1C0C7C60000
+  .ifc \vlen, vl256_
+    addi t0, zero, 64
+    bgt a4, t0, 2f
+    li t2, 0xCAC9C8CFCE0000
+    li t3, 0xC1C0C7C6C50000
+  .else
+    addi t0, zero, 32
+    bgt a4, t0, 2f
+    li t2, 0xCAC9C8CF0000
+    li t3, 0xC1C0C7C60000
+  .endif
 .endif
   ctz t4, a4
   slli t4, t4, 3
@@ -969,7 +977,10 @@ endfunc
 
 w_mask_fn 444
 w_mask_fn 444 vl256_
+w_mask_fn 444 vl512_
 w_mask_fn 422
 w_mask_fn 422 vl256_
+w_mask_fn 422 vl512_
 w_mask_fn 420
 w_mask_fn 420 vl256_
+w_mask_fn 420 vl512_
