@@ -52,6 +52,10 @@ decl_w_mask_fn(BF(dav1d_w_mask_444_vl256, rvv));
 decl_w_mask_fn(BF(dav1d_w_mask_422_vl256, rvv));
 decl_w_mask_fn(BF(dav1d_w_mask_420_vl256, rvv));
 
+decl_w_mask_fn(BF(dav1d_w_mask_444_vl512, rvv));
+decl_w_mask_fn(BF(dav1d_w_mask_422_vl512, rvv));
+decl_w_mask_fn(BF(dav1d_w_mask_420_vl512, rvv));
+
 decl_warp8x8_fn(BF(dav1d_warp_8x8, rvv));
 decl_warp8x8t_fn(BF(dav1d_warp_8x8t, rvv));
 decl_emu_edge_fn(BF(dav1d_emu_edge, rvv));
@@ -98,6 +102,10 @@ static ALWAYS_INLINE void mc_dsp_init_riscv(Dav1dMCDSPContext *const c) {
   }
   if (dav1d_get_vlen() >= 512) {
     c->blend_h = BF(dav1d_blend_h_vl512, rvv);
+
+    c->w_mask[0] = BF(dav1d_w_mask_444_vl512, rvv);
+    c->w_mask[1] = BF(dav1d_w_mask_422_vl512, rvv);
+    c->w_mask[2] = BF(dav1d_w_mask_420_vl512, rvv);
   }
 #endif
 }
