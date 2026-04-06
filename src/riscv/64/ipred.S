@@ -73,6 +73,50 @@ function ipred_v_8bpc_rvv, export=1, ext="v,zba"
     ret
 endfunc
 
+function ipred_h_8bpc_rvv, export=1, ext="v,zba"
+
+    addi a2, a2, -1
+    lh a7, -1(a2)
+    vsetvli a6, a3, e8, m1, ta, ma
+    sub a4, a2, a4
+    bgt a3, a6, 2f
+1:
+    srli a6, a7, 8
+    addi a2, a2, -2
+
+    vmv.v.x v12, a7
+    lh a7, -1(a2)
+    add a5, a1, a0
+    vmv.v.x v8, a6
+    srli a6, a7, 8
+    addi a2, a2, -2
+
+3:
+    vse8.v v12, (a5)
+    vmv.v.x v12, a7
+
+    lh a7, -1(a2)
+    addi a2, a2, -2
+    sh1add a5, a1, a5
+    vse8.v v8, (a0)
+    vmv.v.x v8, a6
+    srli a6, a7, 8
+    sh1add a0, a1, a0
+
+    bge a2, a4, 3b
+
+    vse8.v v12, (a5)
+    vse8.v v8, (a0)
+    ret
+
+2:
+    vsetvli a6, a3, e8, m2, ta, ma
+    ble a3, a6, 1b
+
+    vsetvli a6, a3, e8, m4, ta, ma
+    j 1b
+
+endfunc
 
 function dc_gen_8bpc_rvv, export=1, ext="v,zbb"
     .variant_cc dav1d_dc_gen_8bpc_rvv
