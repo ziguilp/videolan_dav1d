@@ -218,6 +218,7 @@ function sgr_box3_vert_neon, export=1
         ret
 endfunc
 
+.arch_extension fp16
 // void dav1d_sgr_box5_vert_neon(int32_t **sumsq, int16_t **sum,
 //                               int32_t *AA, int16_t *BB,
 //                               const int w, const int s,
@@ -229,7 +230,9 @@ function sgr_box5_vert_neon, export=1
 
         add             w4,  w4,  #2
         clz             w15, w6        // bitdepth_max
+        mov             w7,  #(255*16-8)
         dup             v28.4s,   w5   // strength
+        dup             v26.8h,   w7
 
         ldp             x5,  x6,  [x0]
         ldp             x7,  x8,  [x0, #16]
@@ -238,15 +241,13 @@ function sgr_box5_vert_neon, export=1
         ldp             x11, x12, [x1, #16]
         ldr             x1,       [x1, #32]
 
-        movi            v31.4s,   #25   // n
+        movi            v31.4s,   #25  // n
 
         sub             w15, w15, #24  // -bitdepth_min_8
-        movrel          x13, x_by_x_tables
-        movi            v30.4s,  #164
-        ld1             {v24.16b, v25.16b, v26.16b, v27.16b}, [x13] // RangeMins, DiffMasks
-        dup             v6.8h,   w15  // -bitdepth_min_8
-        movi            v19.8b,  #0x7
-        ldr             q18, [x13, #64] // RefLo
+        movi            v30.4s,  #164  // one_by_x
+        movi            v24.8h,  #1
+        movi            v25.8h,  #0
+        dup             v6.8h,   w15   // -bitdepth_min_8
         saddl           v7.4s,   v6.4h,   v6.4h  // -2*bitdepth_min_8
 
         ld1             {v8.4s,  v9.4s},  [x5], #32
@@ -291,28 +292,25 @@ function sgr_box5_vert_neon, export=1
         mul             v0.4s,   v0.4s,   v28.4s // p * s
         mul             v1.4s,   v1.4s,   v28.4s // p * s
         ld1             {v8.4s,  v9.4s},  [x5], #32
-        uqshrn          v0.4h,   v0.4s,   #16
-        uqshrn2         v0.8h,   v1.4s,   #16
+        uzp2            v0.8h,   v0.8h,   v1.8h
         ld1             {v10.4s, v11.4s}, [x6], #32
-        uqrshrn         v0.8b,   v0.8h,   #4     // imin(z, 255)
+        cmgt            v4.8h,   v26.8h,  v0.8h  // z * 16 - 8 < 255 * 16 - 8
+        urshr           v0.8h,   v0.8h,   #4
 
         ld1             {v12.4s, v13.4s}, [x7], #32
 
-        ushr            v1.8b,   v0.8b,  #3
+        add             v0.8h,   v0.8h,   v24.8h // z + 1
+        ushr            v1.8h,   v4.8h,   #8     // z < 255 ? 255 : 0
         ld1             {v16.4s, v17.4s}, [x8], #32
-        tbl             v5.8b,   {v26.16b, v27.16b}, v1.8b // RangeMins
-        tbl             v1.8b,   {v24.16b, v25.16b}, v1.8b // DiffMasks
-        tbl             v4.8b,   {v18.16b}, v0.8b          // RefLo
-        and             v0.8b,   v0.8b,  v19.8b
+        scvtf           v0.8h,   v0.8h           // float(z + 1)
+        frecpe          v0.8h,   v0.8h           // 1.0/float(z + 1)
         ld1             {v20.8h},         [x9], #16
-        ushl            v5.8b,   v5.8b,  v0.8b
-        add             v4.8b,   v4.8b,  v1.8b
+        fcvtzs          v0.8h,   v0.8h,   #9     // int(512/float(z + 1))
+        srhadd          v0.8h,   v0.8h,   v25.8h // round(): srshr v0.8h, v0.8h, #1
         ld1             {v21.8h},         [x10], #16
-        cnt             v5.8b,   v5.8b
+        umin            v5.8h,   v0.8h,   v1.8h  // min(round(), 255) + clipping
         ld1             {v22.8h},         [x11], #16
-        add             v5.8b,   v4.8b,  v5.8b
         ld1             {v23.8h},         [x12], #16
-        uxtl            v5.8h,   v5.8b           // x
 
         ld1             {v0.4s,  v1.4s},  [x0], #32
         umull           v3.4s,   v5.4h,   v2.4h  // x * BB[i]
