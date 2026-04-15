@@ -265,8 +265,7 @@ static int create_filter_sbrow(Dav1dFrameContext *const f,
     return 0;
 }
 
-int dav1d_task_create_tile_sbrow(Dav1dFrameContext *const f, const int pass,
-                                 const int cond_signal)
+int dav1d_task_create_tile_sbrow(Dav1dFrameContext *const f, const int pass)
 {
     Dav1dTask *tasks = f->task_thread.tile_tasks[0];
     const int uses_2pass = f->c->n_fc > 1;
@@ -718,7 +717,7 @@ void *dav1d_worker_task(void *data) {
             if (!res) {
                 assert(c->n_fc > 1);
                 for (int p = 1; p <= 2; p++) {
-                    const int res = dav1d_task_create_tile_sbrow(f, p, 0);
+                    const int res = dav1d_task_create_tile_sbrow(f, p);
                     if (res) {
                         pthread_mutex_lock(&ttd->lock);
                         // memory allocation failed
