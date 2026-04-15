@@ -3292,6 +3292,7 @@ int dav1d_decode_frame(Dav1dFrameContext *const f) {
     if (!res) {
         if (f->c->n_tc > 1) {
             res = dav1d_task_create_tile_sbrow(f, 0);
+            if (!res) dav1d_task_dispatch_tile_sbrow(f);
             pthread_mutex_lock(&f->task_thread.ttd->lock);
             pthread_cond_signal(&f->task_thread.ttd->cond);
             if (!res) {

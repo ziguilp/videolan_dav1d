@@ -36,6 +36,7 @@
 #define TILE_ERROR (INT_MAX - 1)
 
 int dav1d_task_create_tile_sbrow(Dav1dFrameContext *f, int pass);
+void dav1d_task_dispatch_tile_sbrow(Dav1dFrameContext *f);
 void dav1d_task_frame_init(Dav1dFrameContext *f);
 
 void dav1d_task_delayed_fg(Dav1dContext *c, Dav1dPicture *out, const Dav1dPicture *in);
